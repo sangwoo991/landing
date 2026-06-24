@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 대시보드 | 클로드 코드 원데이 클래스</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --orange: #E85A2E;
+            --orange-deep: #C43D15;
+            --dark:   #111111;
+            --dark-2: #1a1a1a;
+            --dark-3: #252525;
+            --dark-4: #2f2f2f;
+            --white:  #ffffff;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        .dash-header {
+            background: var(--dark-2);
+            border-bottom: 1px solid #2a2a2a;
+            padding: 0 40px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .dash-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--white);
+        }
+        .dash-logo-dot {
+            width: 10px; height: 10px;
+            background: var(--orange);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dash-logo-sub {
+            font-size: 12px;
+            font-weight: 400;
+            color: #555;
+            margin-left: 4px;
+        }
+        .dash-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .last-updated {
+            font-size: 13px;
+            color: #555;
+        }
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--dark-3);
+            border: 1px solid #333;
+            color: #ccc;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all .2s;
+        }
+        .refresh-btn:hover {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+        .refresh-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .refresh-icon {
+            display: inline-block;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .refresh-btn.loading .refresh-icon {
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── MAIN ── */
+        .dash-main {
+            padding: 36px 40px 60px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* ── SETUP GUIDE ── */
+        .setup-guide {
+            background: #1c1208;
+            border: 1px solid #3a2a10;
+            border-left: 4px solid var(--orange);
+            border-radius: 10px;
+            padding: 24px 28px;
+            margin-bottom: 32px;
+        }
+        .setup-guide h3 {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--orange);
+            margin-bottom: 10px;
+        }
+        .setup-guide p {
+            font-size: 13px;
+            color: #aaa;
+            line-height: 2;
+        }
+        .setup-guide code {
+            background: var(--dark-3);
+            padding: 1px 7px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            color: #f0a060;
+        }
+
+        /* ── STATS ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--dark-2);
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 22px 24px;
+            transition: border-color .2s;
+        }
+        .stat-card:hover { border-color: #3a3a3a; }
+        .stat-label {
+            font-size: 11px;
+            color: #555;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .stat-value {
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+        .stat-value.accent { color: var(--orange); }
+        .stat-sub {
+            font-size: 12px;
+            color: #444;
+            margin-top: 6px;
+        }
+
+        /* ── TABLE SECTION ── */
+        .table-section {
+            background: var(--dark-2);
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #242424;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .table-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--white);
+        }
+        .table-count {
+            font-size: 13px;
+            color: #555;
+            font-weight: 400;
+            margin-left: 8px;
+        }
+        .table-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .search-input {
+            background: var(--dark-3);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            color: var(--white);
+            font-family: inherit;
+            width: 220px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .search-input::placeholder { color: #444; }
+        .search-input:focus { border-color: var(--orange); }
+        .export-btn {
+            background: transparent;
+            border: 1px solid #333;
+            color: #777;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+        .export-btn:hover {
+            border-color: #555;
+            color: #ccc;
+        }
+
+        /* ── TABLE ── */
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead th {
+            padding: 11px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #444;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border-bottom: 1px solid #242424;
+            background: var(--dark-3);
+            white-space: nowrap;
+        }
+        tbody tr {
+            border-bottom: 1px solid #1c1c1c;
+            transition: background .15s;
+        }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.025); }
+        tbody td {
+            padding: 13px 20px;
+            font-size: 14px;
+            color: #bbb;
+            vertical-align: middle;
+        }
+        .td-num  { font-size: 12px; color: #3a3a3a; }
+        .td-name { font-weight: 700; color: var(--white); }
+        .td-email { color: #7a8fa6; }
+        .td-date  { font-size: 13px; color: #555; white-space: nowrap; }
+        .td-phone { color: #888; }
+        .no-phone { color: #333; }
+
+        /* ── STATE BOXES ── */
+        .state-box {
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .state-icon { font-size: 36px; margin-bottom: 14px; }
+        .state-box p { font-size: 15px; color: #555; line-height: 1.7; }
+        .state-box p strong { color: #777; }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid #2a2a2a;
+            border-top-color: var(--orange);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        /* ── FOOTER ── */
+        .dash-footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 13px;
+            color: #333;
+            border-top: 1px solid #1a1a1a;
+            margin-top: 60px;
+        }
+        .dash-footer a {
+            color: #555;
+            text-decoration: none;
+            transition: color .2s;
+        }
+        .dash-footer a:hover { color: var(--orange); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1024px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .dash-header { padding: 0 20px; }
+            .dash-main { padding: 24px 20px 48px; }
+            .last-updated { display: none; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stat-value { font-size: 30px; }
+            .table-header { flex-direction: column; align-items: stretch; }
+            .table-controls { flex-direction: column; }
+            .search-input { width: 100%; }
+            .export-btn { width: 100%; text-align: center; }
+        }
+        @media (max-width: 480px) {
+            .stats-row { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="dash-header">
+    <div class="dash-logo">
+        <div class="dash-logo-dot"></div>
+        관리자 대시보드
+        <span class="dash-logo-sub">클로드 코드 원데이 클래스</span>
+    </div>
+    <div class="dash-header-right">
+        <span class="last-updated" id="lastUpdated">—</span>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadData()">
+            <span class="refresh-icon" id="refreshIcon">↻</span>
+            <span>새로고침</span>
+        </button>
+    </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main class="dash-main">
+
+    <!-- 설정 안내 (URL 미설정 시 표시) -->
+    <div class="setup-guide" id="setupGuide" style="display:none;">
+        <h3>⚙️ Apps Script URL 설정이 필요합니다 — 현재 샘플 데이터를 표시 중입니다</h3>
+        <p>
+            1. 이 파일 하단 스크립트의 <code>APPS_SCRIPT_URL</code>을 Google Apps Script 웹 앱 URL로 교체하세요.<br>
+            2. Apps Script의 <code>doGet</code> 함수를 시트 데이터를 반환하도록 업데이트하세요.
+            &nbsp;(<a href="#apps-script-code" style="color:var(--orange);">하단 코드 참고</a>)
+        </p>
+    </div>
+
+    <!-- 요약 통계 -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-label">총 신청자</div>
+            <div class="stat-value accent" id="statTotal">—</div>
+            <div class="stat-sub">명 접수</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">오늘 신청</div>
+            <div class="stat-value" id="statToday">—</div>
+            <div class="stat-sub" id="statTodayDate">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">이메일 수집</div>
+            <div class="stat-value" id="statEmail">—</div>
+            <div class="stat-sub">명 등록</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">연락처 수집</div>
+            <div class="stat-value" id="statPhone">—</div>
+            <div class="stat-sub">명 등록</div>
+        </div>
+    </div>
+
+    <!-- 신청자 테이블 -->
+    <div class="table-section">
+        <div class="table-header">
+            <div>
+                <span class="table-title">신청자 명단</span>
+                <span class="table-count" id="tableCount"></span>
+            </div>
+            <div class="table-controls">
+                <input
+                    type="text"
+                    class="search-input"
+                    id="searchInput"
+                    placeholder="이름 또는 이메일 검색…"
+                    oninput="renderTable()"
+                    autocomplete="off"
+                >
+                <button class="export-btn" onclick="exportCSV()">↓ CSV 내보내기</button>
+            </div>
+        </div>
+        <div id="tableBody">
+            <div class="state-box">
+                <div class="spinner"></div>
+                <p>데이터를 불러오는 중...</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="dash-footer">
+    관리자 전용 페이지 &nbsp;·&nbsp;
+    <a href="index.html">← 랜딩페이지로 돌아가기</a>
+</footer>
+
+<!--
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Apps Script doGet 업데이트 코드 (기존 doGet을 아래로 교체)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function doGet(e) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    const rows  = sheet.getDataRange().getValues();
+
+    // 첫 번째 행이 헤더이므로 제외
+    const data = rows.slice(1).map(row => ({
+      appliedAt:  String(row[0] || ''),
+      name:       String(row[1] || ''),
+      email:      String(row[2] || ''),
+      phone:      String(row[3] || ''),
+      courseName: String(row[4] || ''),
+    }));
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: 'success', data }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+  ※ 수정 후 "배포 → 기존 배포 관리 → 새 버전으로 배포"를 해야 반영됩니다.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-->
+
+<script>
+    // ─────────────────────────────────────────────────────────
+    // index.html의 APPS_SCRIPT_URL과 동일한 URL을 여기에 입력하세요.
+    const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_URL';
+    // ─────────────────────────────────────────────────────────
+
+    let allData = [];
+
+    async function loadData() {
+        const btn  = document.getElementById('refreshBtn');
+        const icon = document.getElementById('refreshIcon');
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+            document.getElementById('setupGuide').style.display = 'block';
+            loadMockData();
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            return;
+        }
+
+        try {
+            const res  = await fetch(APPS_SCRIPT_URL);
+            const json = await res.json();
+            if (json.result === 'success') {
+                // 최신 신청 순서로 정렬 (역순)
+                allData = [...json.data].reverse();
+                updateStats();
+                renderTable();
+                setLastUpdated();
+            } else {
+                showError('시트에서 데이터를 가져오지 못했습니다.<br>Apps Script doGet 함수를 확인하세요.');
+            }
+        } catch {
+            showError(
+                '데이터 로드에 실패했습니다.<br>' +
+                'Apps Script 배포 설정에서 액세스 권한이 <strong>"모든 사용자"</strong>인지 확인하세요.'
+            );
+        } finally {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+    }
+
+    function updateStats() {
+        const today = new Date();
+        const total = allData.length;
+
+        // 오늘 신청 수 (한국어 날짜 포맷 "2026. 6. 24. ..." 파싱)
+        const todayCount = allData.filter(r => {
+            const m = String(r.appliedAt).match(/^(\d{4})\. (\d{1,2})\. (\d{1,2})\./);
+            if (!m) return false;
+            return +m[1] === today.getFullYear() &&
+                   +m[2] === today.getMonth() + 1 &&
+                   +m[3] === today.getDate();
+        }).length;
+
+        const emailCount = allData.filter(r => r.email && r.email !== '-').length;
+        const phoneCount = allData.filter(r => r.phone && r.phone !== '-').length;
+
+        document.getElementById('statTotal').textContent  = total;
+        document.getElementById('statToday').textContent  = todayCount;
+        document.getElementById('statTodayDate').textContent =
+            today.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) + ' 기준';
+        document.getElementById('statEmail').textContent  = emailCount;
+        document.getElementById('statPhone').textContent  = phoneCount;
+    }
+
+    function renderTable() {
+        const query    = document.getElementById('searchInput').value.trim().toLowerCase();
+        const filtered = query
+            ? allData.filter(r =>
+                (r.name  || '').toLowerCase().includes(query) ||
+                (r.email || '').toLowerCase().includes(query)
+              )
+            : allData;
+
+        document.getElementById('tableCount').textContent =
+            query ? `검색 결과 ${filtered.length}명` : `전체 ${filtered.length}명`;
+
+        if (filtered.length === 0) {
+            document.getElementById('tableBody').innerHTML = `
+                <div class="state-box">
+                    <div class="state-icon">🔍</div>
+                    <p>${query
+                        ? `"${esc(query)}"에 해당하는 신청자가 없습니다.`
+                        : '아직 신청자가 없습니다.'
+                    }</p>
+                </div>`;
+            return;
+        }
+
+        const rows = filtered.map((r, i) => `
+            <tr>
+                <td class="td-num">${filtered.length - i}</td>
+                <td class="td-name">${esc(r.name || '-')}</td>
+                <td class="td-email">${esc(r.email || '-')}</td>
+                <td class="td-phone ${(!r.phone || r.phone === '-') ? 'no-phone' : ''}">${esc(r.phone || '-')}</td>
+                <td>${esc(r.courseName || '-')}</td>
+                <td class="td-date">${esc(r.appliedAt || '-')}</td>
+            </tr>`
+        ).join('');
+
+        document.getElementById('tableBody').innerHTML = `
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>이름</th>
+                            <th>이메일</th>
+                            <th>연락처</th>
+                            <th>강의명</th>
+                            <th>신청일시</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    function showError(msg) {
+        document.getElementById('statTotal').textContent = '—';
+        document.getElementById('statToday').textContent = '—';
+        document.getElementById('statEmail').textContent = '—';
+        document.getElementById('statPhone').textContent = '—';
+        document.getElementById('tableBody').innerHTML = `
+            <div class="state-box">
+                <div class="state-icon">⚠️</div>
+                <p><strong>데이터를 불러오지 못했습니다</strong><br>${msg}</p>
+            </div>`;
+    }
+
+    function setLastUpdated() {
+        const t = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('lastUpdated').textContent = `마지막 업데이트 ${t}`;
+    }
+
+    function esc(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function exportCSV() {
+        if (!allData.length) { alert('내보낼 데이터가 없습니다.'); return; }
+        const header = ['신청일시', '이름', '이메일', '연락처', '강의명'];
+        const rows   = allData.map(r =>
+            [r.appliedAt, r.name, r.email, r.phone, r.courseName]
+                .map(v => `"${String(v || '').replace(/"/g, '""')}"`)
+                .join(',')
+        );
+        const csv  = '﻿' + [header.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement('a');
+        a.href     = url;
+        a.download = `신청자명단_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // 미설정 시 샘플 데이터
+    function loadMockData() {
+        allData = [
+            { appliedAt: '2026. 6. 24. 오전 11:22:00', name: '김지수', email: 'jisoo.kim@example.com', phone: '010-1234-5678', courseName: '클로드 코드 원데이 클래스' },
+            { appliedAt: '2026. 6. 24. 오전 10:08:00', name: '박성민', email: 'sungmin@example.com', phone: '-',              courseName: '클로드 코드 원데이 클래스' },
+            { appliedAt: '2026. 6. 23. 오후 4:51:00',  name: '이하늘', email: 'haneul.lee@example.com', phone: '010-9876-5432', courseName: '클로드 코드 원데이 클래스' },
+            { appliedAt: '2026. 6. 23. 오후 2:30:00',  name: '최예린', email: 'yerin@example.com',     phone: '010-5555-1234', courseName: '클로드 코드 원데이 클래스' },
+            { appliedAt: '2026. 6. 22. 오전 9:14:00',  name: '정우성', email: 'woosung@example.com',   phone: '-',              courseName: '클로드 코드 원데이 클래스' },
+        ];
+        updateStats();
+        renderTable();
+        setLastUpdated();
+    }
+
+    loadData();
+</script>
+
+</body>
+</html>

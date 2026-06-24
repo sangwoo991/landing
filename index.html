@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>클로드 코드 원데이 클래스 | 임상우</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --orange: #E85A2E;
+            --orange-deep: #C43D15;
+            --dark: #111111;
+            --dark-2: #1a1a1a;
+            --dark-3: #252525;
+            --dark-4: #2f2f2f;
+            --white: #ffffff;
+            --gray-50: #fafafa;
+            --gray-100: #f5f5f5;
+            --gray-200: #e8e8e8;
+            --gray-500: #888888;
+            --text: #1a1a1a;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, sans-serif;
+            color: var(--text);
+            background: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 200;
+            background: rgba(17,17,17,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #222;
+            height: 64px;
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: var(--orange);
+            letter-spacing: 0.05em;
+        }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+        .nav-links a {
+            font-size: 14px;
+            color: #999;
+            text-decoration: none;
+            transition: color .2s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-cta {
+            background: var(--orange);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .2s, transform .15s;
+        }
+        .nav-cta:hover { background: var(--orange-deep); transform: translateY(-1px); }
+
+        /* ── HERO ── */
+        #hero {
+            background: var(--dark);
+            padding-top: 64px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-inner {
+            padding: 56px 40px 0;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .hero-pretitle {
+            color: #aaa;
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            margin-bottom: 24px;
+        }
+        .pixel-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(26px, 5.5vw, 68px);
+            color: var(--orange);
+            display: block;
+            line-height: 1.2;
+            letter-spacing: 0.04em;
+            text-shadow:
+                3px 3px 0 #7a2a00,
+                6px 6px 0 #3e1400,
+                -1px -1px 0 #ff7050;
+        }
+        .pixel-title-ref {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(26px, 5.5vw, 68px);
+            color: var(--orange);
+            display: block;
+            opacity: 0.1;
+            transform: scaleY(-0.38) translateY(-24px);
+            filter: blur(4px);
+            line-height: 0.4;
+            pointer-events: none;
+        }
+        /* Star decorations */
+        .star {
+            position: absolute;
+            color: #3a3a3a;
+            font-size: 22px;
+            pointer-events: none;
+            user-select: none;
+        }
+        /* Pixel character left */
+        .px-char {
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+        }
+        /* Pixel blocks right */
+        .px-blocks {
+            position: absolute;
+            top: 28%;
+            right: 4%;
+            opacity: 0.3;
+        }
+        .hero-divider {
+            border: none;
+            border-top: 2px dashed #2c2c2c;
+            margin: 44px 0 0;
+        }
+
+        /* ── COURSE INFO ── */
+        #course-info {
+            background: var(--dark-2);
+            padding: 64px 40px;
+            text-align: center;
+        }
+        .tags-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 48px;
+        }
+        .badge-type {
+            border: 2px solid var(--orange);
+            color: var(--orange);
+            padding: 7px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .badge-tag {
+            background: var(--dark-4);
+            color: #bbb;
+            padding: 7px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .course-main-title {
+            font-size: clamp(24px, 4vw, 44px);
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.35;
+            margin-bottom: 18px;
+        }
+        .course-main-title .accent { color: var(--orange); }
+        .course-main-desc {
+            font-size: 16px;
+            color: #999;
+            max-width: 620px;
+            margin: 0 auto 48px;
+            line-height: 1.9;
+        }
+        .course-meta {
+            display: inline-flex;
+            background: var(--dark-3);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        .meta-block {
+            padding: 20px 36px;
+            text-align: center;
+            border-right: 1px solid #333;
+        }
+        .meta-block:last-child { border-right: none; }
+        .meta-label {
+            font-size: 11px;
+            color: #666;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .meta-value {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--white);
+        }
+        .meta-value.hi { color: var(--orange); }
+        .urgency-bar {
+            margin: 40px auto 0;
+            max-width: 640px;
+            background: linear-gradient(90deg, #b83510 0%, var(--orange) 50%, #b83510 100%);
+            border-radius: 8px;
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* ── WHY ── */
+        #why { }
+        .why-dark {
+            background: var(--dark-2);
+            padding: 80px 40px;
+            text-align: center;
+        }
+        .why-dark-sub {
+            font-size: 14px;
+            color: #777;
+            letter-spacing: 0.1em;
+            margin-bottom: 20px;
+        }
+        .why-dark-title {
+            font-size: clamp(20px, 3vw, 32px);
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.65;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .why-dark-title .hl { color: var(--orange); }
+        .why-orange {
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-deep) 100%);
+            padding: 80px 40px;
+            text-align: center;
+        }
+        .why-orange-eyebrow {
+            font-size: 13px;
+            color: rgba(255,255,255,.7);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+        .why-orange-title {
+            font-size: clamp(20px, 3vw, 30px);
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.65;
+            margin-bottom: 52px;
+        }
+        .why-hl { background: var(--dark); padding: 2px 10px; border-radius: 4px; display: inline; }
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .why-card {
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 12px;
+            padding: 26px 22px;
+            text-align: left;
+        }
+        .why-card-num {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: rgba(255,255,255,.35);
+            margin-bottom: 14px;
+        }
+        .why-card-icon { font-size: 26px; margin-bottom: 12px; }
+        .why-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .why-card-body {
+            font-size: 14px;
+            color: rgba(255,255,255,.75);
+            line-height: 1.75;
+        }
+
+        /* ── TARGET ── */
+        #target {
+            background: var(--white);
+            padding: 100px 40px;
+        }
+        .sec-eyebrow {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--orange);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .sec-title {
+            font-size: clamp(24px, 3.5vw, 38px);
+            font-weight: 900;
+            color: var(--text);
+            text-align: center;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+        .sec-title.light { color: var(--white); }
+        .sec-desc {
+            font-size: 16px;
+            color: var(--gray-500);
+            text-align: center;
+            max-width: 540px;
+            margin: 0 auto 60px;
+            line-height: 1.85;
+        }
+        .sec-desc.light { color: #888; }
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+            gap: 18px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .target-card {
+            background: var(--gray-100);
+            border: 2px solid var(--gray-200);
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            transition: all .25s;
+            cursor: default;
+        }
+        .target-card:hover {
+            border-color: var(--orange);
+            background: #fff8f5;
+            box-shadow: 0 8px 28px rgba(232,90,46,.12);
+            transform: translateY(-3px);
+        }
+        .target-emoji {
+            font-size: 28px;
+            line-height: 1;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .target-content h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        .target-content p {
+            font-size: 14px;
+            color: var(--gray-500);
+            line-height: 1.65;
+        }
+
+        /* ── CURRICULUM ── */
+        #curriculum {
+            background: var(--gray-100);
+            padding: 100px 40px;
+        }
+        .curri-tagline {
+            font-size: clamp(18px, 2.5vw, 26px);
+            font-weight: 900;
+            text-align: center;
+            color: var(--text);
+            line-height: 1.5;
+            margin-bottom: 60px;
+        }
+        .curri-tagline em { color: var(--orange); font-style: normal; }
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .session-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 30px 26px;
+            box-shadow: 0 2px 16px rgba(0,0,0,.07);
+        }
+        .session-badge {
+            display: inline-block;
+            background: var(--orange);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-bottom: 20px;
+        }
+        .session-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+        .session-line {
+            width: 36px;
+            height: 2px;
+            background: var(--gray-200);
+            margin-bottom: 18px;
+        }
+        .session-list { list-style: none; }
+        .session-list li {
+            font-size: 14px;
+            color: var(--gray-500);
+            padding: 7px 0 7px 18px;
+            position: relative;
+            line-height: 1.6;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .session-list li:last-child { border-bottom: none; }
+        .session-list li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--orange);
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        /* Connector SVG */
+        .connector-wrap {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+        }
+        .connector-wrap svg { width: 100%; overflow: visible; }
+
+        /* Goal box */
+        .goal-box {
+            background: var(--dark);
+            border-radius: 16px;
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .goal-star {
+            position: absolute;
+            color: #2e2e2e;
+            font-size: 20px;
+        }
+        .goal-label {
+            font-size: 12px;
+            letter-spacing: 0.22em;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 16px;
+        }
+        .goal-title {
+            font-size: clamp(20px, 3vw, 30px);
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.55;
+        }
+        .goal-title .accent { color: var(--orange); }
+
+        /* ── INSTRUCTOR ── */
+        #instructor {
+            background: var(--white);
+            padding: 100px 40px;
+        }
+        .instructor-wrap {
+            display: flex;
+            gap: 48px;
+            align-items: flex-start;
+            max-width: 800px;
+            margin: 60px auto 0;
+        }
+        .instructor-avatar {
+            width: 164px;
+            height: 164px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--dark) 0%, #2a2a2a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 72px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .instructor-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--orange);
+        }
+        .instructor-name {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .instructor-role {
+            font-size: 14px;
+            color: var(--orange);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            margin-bottom: 20px;
+        }
+        .instructor-bar {
+            width: 40px;
+            height: 3px;
+            background: var(--orange);
+            margin-bottom: 20px;
+            border-radius: 2px;
+        }
+        .instructor-bio {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.9;
+            margin-bottom: 24px;
+        }
+        .instructor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .i-tag {
+            padding: 6px 14px;
+            background: var(--gray-100);
+            border-radius: 40px;
+            font-size: 13px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* ── PRICING ── */
+        #pricing {
+            background: var(--dark);
+            padding: 100px 40px;
+        }
+        .price-card {
+            max-width: 520px;
+            margin: 60px auto 0;
+            background: var(--dark-2);
+            border: 1px solid #2c2c2c;
+            border-radius: 20px;
+            padding: 48px 44px;
+            text-align: center;
+            position: relative;
+        }
+        .price-top-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--orange);
+            color: #fff;
+            padding: 7px 22px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .price-course-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #bbb;
+            margin-bottom: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid #2c2c2c;
+        }
+        .price-amount {
+            font-size: 58px;
+            font-weight: 900;
+            color: var(--orange);
+            line-height: 1;
+        }
+        .price-unit { font-size: 22px; color: var(--orange); font-weight: 700; }
+        .price-note {
+            font-size: 13px;
+            color: #555;
+            margin: 8px 0 32px;
+        }
+        .price-features {
+            text-align: left;
+            margin-bottom: 40px;
+        }
+        .pf-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #222;
+            font-size: 14px;
+            color: #ccc;
+        }
+        .pf-item:first-child { border-top: 1px solid #222; }
+        .pf-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #fff;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .cta-btn {
+            display: block;
+            width: 100%;
+            background: var(--orange);
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all .25s;
+            letter-spacing: 0.02em;
+        }
+        .cta-btn:hover {
+            background: var(--orange-deep);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(232,90,46,.35);
+        }
+        .cta-sub {
+            font-size: 12px;
+            color: #555;
+            margin-top: 14px;
+        }
+
+        /* ── REVIEWS ── */
+        #reviews {
+            background: var(--gray-100);
+            padding: 100px 40px;
+        }
+        .review-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1000px;
+            margin: 56px auto 0;
+        }
+        .review-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 32px 28px 28px;
+            box-shadow: 0 2px 20px rgba(0,0,0,.07);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .review-quotemark {
+            font-family: Georgia, serif;
+            font-size: 72px;
+            line-height: 0.8;
+            color: var(--orange);
+            opacity: 0.18;
+            position: absolute;
+            top: 16px;
+            left: 22px;
+            pointer-events: none;
+            user-select: none;
+        }
+        .review-stars {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 18px;
+        }
+        .review-stars .s { color: var(--orange); font-size: 15px; }
+        .review-stars .e { color: var(--gray-200); font-size: 15px; }
+        .review-text {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.9;
+            flex: 1;
+            margin-bottom: 24px;
+        }
+        .review-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 18px;
+            border-top: 1px solid var(--gray-200);
+        }
+        .review-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--dark) 0%, #333 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .review-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+        .review-tag {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        /* ── FAQ ── */
+        #faq {
+            background: var(--dark-2);
+            padding: 100px 40px;
+        }
+        .faq-list {
+            max-width: 760px;
+            margin: 56px auto 0;
+        }
+        .faq-item {
+            background: var(--dark-3);
+            border: 1px solid #333;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: border-color .2s;
+        }
+        .faq-item:hover { border-color: #484848; }
+        .faq-item[open] { border-color: var(--orange); }
+        .faq-summary {
+            padding: 22px 24px;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            user-select: none;
+        }
+        .faq-summary::-webkit-details-marker { display: none; }
+        .faq-q-wrap {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .faq-q-num {
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            border-radius: 50%;
+            background: var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #fff;
+        }
+        .faq-q-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1.45;
+        }
+        .faq-icon {
+            color: var(--orange);
+            font-size: 26px;
+            font-weight: 300;
+            flex-shrink: 0;
+            line-height: 1;
+            transition: transform .25s;
+        }
+        .faq-item[open] .faq-icon { transform: rotate(45deg); }
+        .faq-answer {
+            padding: 0 24px 24px 64px;
+            font-size: 15px;
+            color: #aaa;
+            line-height: 1.85;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: #080808;
+            padding: 36px 40px;
+            text-align: center;
+        }
+        footer p {
+            font-size: 12px;
+            color: #444;
+            line-height: 1.85;
+        }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 40, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 36px;
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+            animation: modalIn .22s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(16px) scale(.97); }
+            to   { opacity: 1; transform: none; }
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 18px;
+            background: none; border: none;
+            font-size: 26px; line-height: 1;
+            cursor: pointer; color: #94A3B8;
+            transition: color .15s;
+        }
+        .modal-close:hover { color: #334155; }
+        .modal-step { display: none; }
+        .modal-step.active { display: block; }
+        .modal-course-badge {
+            display: inline-block;
+            background: #EFF6FF;
+            color: #2563EB;
+            font-size: 12px; font-weight: 700;
+            padding: 4px 12px; border-radius: 20px;
+            margin-bottom: 16px;
+            letter-spacing: 0.03em;
+        }
+        .modal-title {
+            font-size: 20px; font-weight: 900;
+            color: #1E293B; line-height: 1.45;
+            margin-bottom: 6px;
+        }
+        .modal-subtitle {
+            font-size: 14px; color: #64748B;
+            margin-bottom: 0;
+        }
+        .modal-price-row {
+            display: flex; align-items: baseline;
+            gap: 6px;
+            margin: 20px 0 24px;
+            padding: 16px;
+            background: #F8FAFC;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+        }
+        .modal-price {
+            font-size: 30px; font-weight: 900;
+            color: #1E293B;
+        }
+        .modal-price-unit { font-size: 15px; color: #64748B; }
+        .modal-form-group { margin-bottom: 14px; }
+        .modal-form-group label {
+            display: block; font-size: 13px; font-weight: 700;
+            color: #374151; margin-bottom: 5px;
+        }
+        .modal-form-group input {
+            width: 100%; padding: 11px 14px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 15px; font-family: inherit;
+            color: #1E293B;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .modal-form-group input:focus {
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+        }
+        .modal-required { color: #E85A2E; }
+        .modal-submit-btn {
+            width: 100%; padding: 15px;
+            background: #2563EB; color: #fff;
+            border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            transition: background .2s, transform .15s, box-shadow .2s;
+            margin-top: 8px;
+        }
+        .modal-submit-btn:hover {
+            background: #1D4ED8;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(37,99,235,.3);
+        }
+        .modal-submit-btn:disabled {
+            background: #93C5FD; cursor: not-allowed;
+            transform: none; box-shadow: none;
+        }
+        .modal-notice {
+            font-size: 12px; color: #94A3B8;
+            text-align: center; margin-top: 12px;
+        }
+        .modal-loading {
+            text-align: center; padding: 48px 0;
+        }
+        .modal-spinner {
+            width: 40px; height: 40px;
+            border: 3px solid #E2E8F0;
+            border-top-color: #2563EB;
+            border-radius: 50%;
+            animation: spin .75s linear infinite;
+            margin: 0 auto 18px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .modal-loading p { color: #64748B; font-size: 15px; }
+        .modal-result { text-align: center; padding: 24px 0 8px; }
+        .modal-result-icon {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 20px;
+        }
+        .modal-result-icon.success { background: #DCFCE7; }
+        .modal-result-icon.error   { background: #FEE2E2; }
+        .modal-result-title {
+            font-size: 21px; font-weight: 900;
+            color: #1E293B; margin-bottom: 10px;
+        }
+        .modal-result-desc {
+            font-size: 15px; color: #64748B;
+            line-height: 1.75;
+        }
+        .modal-action-btn {
+            display: block; width: 100%;
+            padding: 13px; margin-top: 24px;
+            background: #F1F5F9; border: none;
+            border-radius: 8px; font-size: 15px;
+            font-weight: 700; color: #374151;
+            cursor: pointer; font-family: inherit;
+            transition: background .2s;
+        }
+        .modal-action-btn:hover { background: #E2E8F0; }
+        @media (max-width: 480px) {
+            .modal-card { padding: 28px 22px; }
+            .modal-price { font-size: 26px; }
+            .modal-title { font-size: 18px; }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .session-grid { grid-template-columns: 1fr; }
+            .connector-wrap { display: none; }
+            .review-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            .hero-inner { padding: 48px 20px 0; }
+            #course-info, .why-dark, .why-orange,
+            #target, #curriculum, #instructor,
+            #reviews, #faq, #pricing { padding-left: 20px; padding-right: 20px; }
+            .course-meta { flex-direction: column; display: flex; }
+            .meta-block { border-right: none; border-bottom: 1px solid #333; }
+            .meta-block:last-child { border-bottom: none; }
+            .instructor-wrap { flex-direction: column; align-items: center; text-align: center; gap: 28px; }
+            .instructor-bar { margin: 0 auto 20px; }
+            .instructor-tags { justify-content: center; }
+            .px-char, .px-blocks { display: none; }
+            .review-grid { grid-template-columns: 1fr; }
+            .faq-answer { padding-left: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+    <div class="nav-logo">CC</div>
+    <ul class="nav-links">
+        <li><a href="#why">수강 이유</a></li>
+        <li><a href="#target">추천 대상</a></li>
+        <li><a href="#curriculum">커리큘럼</a></li>
+        <li><a href="#instructor">강사</a></li>
+        <li><a href="#reviews">후기</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#pricing">수강 신청</a></li>
+    </ul>
+    <a href="#pricing" class="nav-cta">수강 신청하기</a>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+    <!-- Star decorations -->
+    <span class="star" style="top:20%;left:9%">✦</span>
+    <span class="star" style="top:55%;left:16%">*</span>
+    <span class="star" style="top:75%;left:40%">✦</span>
+    <span class="star" style="top:18%;right:11%">*</span>
+    <span class="star" style="top:48%;right:20%">✦</span>
+    <span class="star" style="top:72%;right:7%">*</span>
+    <span class="star" style="top:32%;left:32%">*</span>
+    <span class="star" style="top:65%;right:35%">✦</span>
+
+    <!-- Left pixel character (SVG pixel art pig) -->
+    <div class="px-char">
+        <svg width="96" height="108" viewBox="0 0 16 18" style="image-rendering:pixelated;display:block;">
+            <!-- ears -->
+            <rect x="1" y="2" width="3" height="4" fill="#b83510"/>
+            <rect x="12" y="2" width="3" height="4" fill="#b83510"/>
+            <!-- head -->
+            <rect x="3" y="1" width="10" height="8" fill="#e85a2e"/>
+            <!-- eyes -->
+            <rect x="4" y="3" width="2" height="2" fill="#1a1a1a"/>
+            <rect x="10" y="3" width="2" height="2" fill="#1a1a1a"/>
+            <!-- snout -->
+            <rect x="5" y="6" width="6" height="3" fill="#b83510"/>
+            <rect x="6" y="7" width="1" height="1" fill="#1a1a1a"/>
+            <rect x="9" y="7" width="1" height="1" fill="#1a1a1a"/>
+            <!-- body -->
+            <rect x="3" y="9" width="10" height="5" fill="#e85a2e"/>
+            <!-- legs -->
+            <rect x="3" y="14" width="3" height="4" fill="#b83510"/>
+            <rect x="10" y="14" width="3" height="4" fill="#b83510"/>
+            <!-- hooves -->
+            <rect x="2" y="17" width="5" height="1" fill="#1a1a1a"/>
+            <rect x="9" y="17" width="5" height="1" fill="#1a1a1a"/>
+        </svg>
+    </div>
+
+    <!-- Right pixel blocks decoration -->
+    <div class="px-blocks">
+        <svg width="90" height="110" viewBox="0 0 18 22" style="image-rendering:pixelated;display:block;">
+            <rect x="0"  y="0"  width="5" height="5" fill="#555"/>
+            <rect x="7"  y="0"  width="5" height="5" fill="#444"/>
+            <rect x="13" y="3"  width="5" height="5" fill="#666"/>
+            <rect x="2"  y="7"  width="5" height="5" fill="#4a4a4a"/>
+            <rect x="9"  y="9"  width="5" height="5" fill="#777"/>
+            <rect x="0"  y="14" width="7" height="7" fill="#555"/>
+            <rect x="11" y="15" width="7" height="7" fill="#666"/>
+        </svg>
+    </div>
+
+    <div class="hero-inner">
+        <p class="hero-pretitle">3시간 원데이 클래스로 완성하는</p>
+        <span class="pixel-title">CLAUDE CODE</span>
+        <span class="pixel-title-ref">CLAUDE CODE</span>
+    </div>
+    <hr class="hero-divider">
+</section>
+
+<!-- ═══ COURSE INFO ═══ -->
+<section id="course-info">
+    <div class="tags-row">
+        <span class="badge-type">ONE-DAY CLASS</span>
+        <span class="badge-tag">#클로드코드</span>
+        <span class="badge-tag">#업무자동화</span>
+        <span class="badge-tag">#AI활용</span>
+        <span class="badge-tag">#직장인필수</span>
+        <span class="badge-tag">#비개발자도가능</span>
+    </div>
+    <h1 class="course-main-title">
+        클로드 코드 원데이 클래스<br>
+        <span class="accent">업무 자동화로 시간을 되찾아라</span>
+    </h1>
+    <p class="course-main-desc">
+        코딩 지식 없어도 괜찮습니다.<br>
+        클로드 코드 하나로 반복 업무를 자동화하고, 퇴근 시간을 2시간 앞당기세요.
+    </p>
+    <div class="course-meta">
+        <div class="meta-block">
+            <div class="meta-label">강의 시간</div>
+            <div class="meta-value">3시간</div>
+        </div>
+        <div class="meta-block">
+            <div class="meta-label">강의 형식</div>
+            <div class="meta-value">오프라인</div>
+        </div>
+        <div class="meta-block">
+            <div class="meta-label">수강료</div>
+            <div class="meta-value hi">99,000원</div>
+        </div>
+        <div class="meta-block">
+            <div class="meta-label">담당 강사</div>
+            <div class="meta-value">임상우</div>
+        </div>
+    </div>
+    <div class="urgency-bar">⚡ 선착순 30명 한정 — 조기 마감될 수 있습니다</div>
+</section>
+
+<!-- ═══ WHY ═══ -->
+<section id="why">
+    <!-- Dark intro text -->
+    <div class="why-dark">
+        <p class="why-dark-sub">이제 이런 건 개발자만 할 수 있는 게 아닙니다.</p>
+        <h2 class="why-dark-title">
+            코딩의 ㅋ도 모르는 비개발자도,<br>
+            <span class="hl">3시간이면 나만의 업무 자동화 도구</span>를 직접 완성할 수 있습니다.
+        </h2>
+    </div>
+
+    <!-- Orange cards -->
+    <div class="why-orange">
+        <p class="why-orange-eyebrow">이 강의를 들어야 하는 이유</p>
+        <h2 class="why-orange-title">
+            이번 강의는 따라가다 끝나는 강의가 아닙니다.<br>
+            <span class="why-hl">실제로 써먹을 수 있는 결과물</span>을 가져갑니다.
+        </h2>
+        <div class="why-grid">
+            <div class="why-card">
+                <div class="why-card-num">01</div>
+                <div class="why-card-icon">⚡</div>
+                <div class="why-card-title">3시간 안에 결과물 완성</div>
+                <div class="why-card-body">이론이 아닌 실습 중심. 강의가 끝나는 순간 내 업무에 바로 쓸 수 있는 자동화 도구가 완성됩니다.</div>
+            </div>
+            <div class="why-card">
+                <div class="why-card-num">02</div>
+                <div class="why-card-icon">🛠️</div>
+                <div class="why-card-title">코딩 경험 zero도 OK</div>
+                <div class="why-card-body">클로드 코드는 AI와 대화하며 만드는 도구입니다. 프롬프트 입력만 할 수 있으면 충분합니다.</div>
+            </div>
+            <div class="why-card">
+                <div class="why-card-num">03</div>
+                <div class="why-card-icon">💰</div>
+                <div class="why-card-title">시간 = 돈, 자동화 = 연봉 인상</div>
+                <div class="why-card-body">하루 2시간 절약 × 250일 = 500시간. 이 시간을 더 가치 있는 일에 쓰거나, 그냥 쉬세요.</div>
+            </div>
+            <div class="why-card">
+                <div class="why-card-num">04</div>
+                <div class="why-card-icon">🚀</div>
+                <div class="why-card-title">실무에 바로 적용 가능</div>
+                <div class="why-card-body">엑셀 정리, 보고서 작성, 이메일 초안, 데이터 분석까지 — 당신의 실제 업무를 자동화합니다.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ TARGET ═══ -->
+<section id="target">
+    <p class="sec-eyebrow">이런 분에게 추천합니다</p>
+    <h2 class="sec-title">당신이 바로 이 강의가<br>필요한 사람입니다</h2>
+    <p class="sec-desc">매일 야근하는 당신, 반복 업무에 지친 당신에게<br>클로드 코드는 게임 체인저가 될 것입니다.</p>
+    <div class="target-grid">
+        <div class="target-card">
+            <div class="target-emoji">😤</div>
+            <div class="target-content">
+                <h3>반복 업무에 지친 직장인</h3>
+                <p>매주 같은 엑셀 작업, 같은 보고서 작성... 이제 클로드 코드가 대신합니다.</p>
+            </div>
+        </div>
+        <div class="target-card">
+            <div class="target-emoji">💡</div>
+            <div class="target-content">
+                <h3>AI를 써보고 싶은데 어디서 시작할지 모르는 분</h3>
+                <p>ChatGPT는 써봤지만, 진짜 업무에 쓰는 AI 도구는 처음인 분들을 위한 강의입니다.</p>
+            </div>
+        </div>
+        <div class="target-card">
+            <div class="target-emoji">📈</div>
+            <div class="target-content">
+                <h3>성과로 승진·이직을 노리는 직장인</h3>
+                <p>같은 시간에 2배 성과를 내는 사람은 다릅니다. AI 활용 능력이 그 차이를 만듭니다.</p>
+            </div>
+        </div>
+        <div class="target-card">
+            <div class="target-emoji">🌙</div>
+            <div class="target-content">
+                <h3>퇴근 후 사이드 프로젝트를 꿈꾸는 분</h3>
+                <p>코딩 없이도 서비스를 만들 수 있습니다. 아이디어만 있으면 시작할 수 있어요.</p>
+            </div>
+        </div>
+        <div class="target-card">
+            <div class="target-emoji">⏰</div>
+            <div class="target-content">
+                <h3>적게 일하고 많이 벌고 싶은 모든 직장인</h3>
+                <p>자동화는 선택이 아닌 필수입니다. 먼저 배운 사람이 먼저 자유를 얻습니다.</p>
+            </div>
+        </div>
+        <div class="target-card">
+            <div class="target-emoji">🏢</div>
+            <div class="target-content">
+                <h3>팀 생산성을 높이고 싶은 팀장·관리자</h3>
+                <p>팀원 전체의 반복 업무를 자동화하면, 더 중요한 일에 집중할 수 있습니다.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CURRICULUM ═══ -->
+<section id="curriculum">
+    <p class="sec-eyebrow">커리큘럼</p>
+    <h2 class="sec-title">3시간, 3단계로<br>완성하는 업무 자동화</h2>
+    <p class="curri-tagline">
+        이번 강의는 강사님의 예제만 쫓아가다 끝나는 강의가 아닙니다.<br>
+        <em>내 업무에 맞는 자동화 도구</em>를 직접 만들어 가져갑니다.
+    </p>
+
+    <div class="session-grid">
+        <div class="session-card">
+            <span class="session-badge">Session 1</span>
+            <h3 class="session-title">클로드 코드와<br>친해지기</h3>
+            <div class="session-line"></div>
+            <ul class="session-list">
+                <li>클로드 코드란 무엇인가?</li>
+                <li>설치 및 환경 설정 (10분 완성)</li>
+                <li>첫 번째 대화로 파일 다루기</li>
+                <li>프롬프트 잘 쓰는 핵심 원칙</li>
+            </ul>
+        </div>
+        <div class="session-card">
+            <span class="session-badge">Session 2</span>
+            <h3 class="session-title">클로드 코드에게<br>업무 시키기</h3>
+            <div class="session-line"></div>
+            <ul class="session-list">
+                <li>엑셀·CSV 데이터 자동 정리</li>
+                <li>반복 보고서 자동 생성</li>
+                <li>이메일 초안 작성 자동화</li>
+                <li>나만의 업무 시나리오 기획</li>
+            </ul>
+        </div>
+        <div class="session-card">
+            <span class="session-badge">Session 3</span>
+            <h3 class="session-title">나만의 자동화<br>도구 완성</h3>
+            <div class="session-line"></div>
+            <ul class="session-list">
+                <li>실무 프로젝트 직접 제작</li>
+                <li>결과물 점검 및 수정</li>
+                <li>실제 업무에 적용하는 방법</li>
+                <li>유지보수 &amp; 확장 팁</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Connector: 3 dots → horizontal line → center line → goal -->
+    <div class="connector-wrap" style="height:60px; margin-top:0;">
+        <svg viewBox="0 0 1000 60" preserveAspectRatio="none" style="height:60px;">
+            <!-- vertical lines from each card bottom -->
+            <line x1="159" y1="0" x2="159" y2="35" stroke="#E85A2E" stroke-width="2"/>
+            <line x1="500" y1="0" x2="500" y2="35" stroke="#E85A2E" stroke-width="2"/>
+            <line x1="841" y1="0" x2="841" y2="35" stroke="#E85A2E" stroke-width="2"/>
+            <!-- horizontal connector -->
+            <line x1="159" y1="35" x2="841" y2="35" stroke="#E85A2E" stroke-width="2"/>
+            <!-- center line down to goal -->
+            <line x1="500" y1="35" x2="500" y2="60" stroke="#E85A2E" stroke-width="2"/>
+            <!-- dots -->
+            <circle cx="159" cy="0" r="5" fill="#E85A2E"/>
+            <circle cx="500" cy="0" r="5" fill="#E85A2E"/>
+            <circle cx="841" cy="0" r="5" fill="#E85A2E"/>
+        </svg>
+    </div>
+
+    <!-- Goal box -->
+    <div class="goal-box">
+        <span class="goal-star" style="top:20px;left:28px;">✦</span>
+        <span class="goal-star" style="top:20px;right:32px;">*</span>
+        <span class="goal-star" style="bottom:18px;left:56px;">*</span>
+        <span class="goal-star" style="bottom:18px;right:50px;">✦</span>
+        <p class="goal-label">Goal</p>
+        <h3 class="goal-title">
+            클로드 코드의 진입 장벽을 넘고<br>
+            <span class="accent">내 업무에 바로 쓸 수 있는 자동화 도구를 완성하는 시간입니다.</span>
+        </h3>
+    </div>
+</section>
+
+<!-- ═══ INSTRUCTOR ═══ -->
+<section id="instructor">
+    <p class="sec-eyebrow">강사 소개</p>
+    <h2 class="sec-title">강사 임상우</h2>
+    <div class="instructor-wrap">
+        <div class="instructor-avatar">👤</div>
+        <div>
+            <h3 class="instructor-name">임상우</h3>
+            <p class="instructor-role">AI 업무자동화 전문가 · 클로드 코드 강사</p>
+            <div class="instructor-bar"></div>
+            <p class="instructor-bio">
+                실무에서 클로드 코드를 직접 도입하여 팀 전체의 업무 시간을 절반으로 줄인 경험을 갖고 있습니다.
+                비개발자 출신으로, 코딩을 모르는 직장인의 눈높이에서 AI 도구를 설명하는 것으로 유명합니다.<br><br>
+                수백 명의 직장인에게 AI 업무자동화를 가르치며 "이렇게 쉬운데 왜 이제야 알았지?"라는
+                반응을 이끌어낸 강사입니다. 여러분의 업무를 바꾸는 3시간을 함께하겠습니다.
+            </p>
+            <div class="instructor-tags">
+                <span class="i-tag">업무자동화</span>
+                <span class="i-tag">클로드 코드</span>
+                <span class="i-tag">AI 활용</span>
+                <span class="i-tag">비개발자 친화</span>
+                <span class="i-tag">실무 중심</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ REVIEWS ═══ -->
+<section id="reviews">
+    <p class="sec-eyebrow">수강생 후기</p>
+    <h2 class="sec-title">실제로 들은 분들의<br>이야기를 확인하세요</h2>
+    <p class="sec-desc">과장 없이, 수강생분들이 직접 경험한 이야기입니다.</p>
+    <div class="review-grid">
+
+        <!-- Review 1 -->
+        <div class="review-card">
+            <span class="review-quotemark">"</span>
+            <div class="review-stars">
+                <span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span>
+            </div>
+            <p class="review-text">
+                처음에는 3시간에 뭘 배우나 싶었는데, 막상 해보니 생각보다 빠르게 따라갔어요.
+                저는 매주 팀에 올리는 매출 현황 파일 정리가 있었는데, 그걸 자동화하는 걸 강의 안에서 다 만들었습니다.
+                완성도가 100%는 아니었지만 실제로 쓸 수 있는 수준이었고, 집에서 조금 더 다듬어서 지금도 잘 쓰고 있어요.
+            </p>
+            <div class="review-author">
+                <div class="review-avatar">👤</div>
+                <div>
+                    <div class="review-name">30대 직장인</div>
+                    <div class="review-tag">유통업 · 영업관리 담당</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review 2 -->
+        <div class="review-card">
+            <span class="review-quotemark">"</span>
+            <div class="review-stars">
+                <span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span>
+            </div>
+            <p class="review-text">
+                평소 ChatGPT는 자주 쓰는 편인데, 클로드 코드는 다른 개념이더라고요.
+                파일을 직접 읽고 수정하는 게 가능해서 업무에 훨씬 유용했어요.
+                강의에서 배운 방식으로 월별 SNS 성과 리포트 초안을 자동으로 만들게 됐는데,
+                이게 지금 팀에서 실제로 쓰이고 있습니다.
+            </p>
+            <div class="review-author">
+                <div class="review-avatar">👤</div>
+                <div>
+                    <div class="review-name">마케팅 실무자</div>
+                    <div class="review-tag">스타트업 · 콘텐츠 마케터</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review 3 -->
+        <div class="review-card">
+            <span class="review-quotemark">"</span>
+            <div class="review-stars">
+                <span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="e">★</span>
+            </div>
+            <p class="review-text">
+                코딩을 전혀 몰라서 걱정이 많았는데, 강사님이 처음부터 차근차근 설명해주셔서
+                흐름을 잃지 않고 따라갈 수 있었어요. 강의 자체도 좋았지만, 'AI를 이런 식으로 쓸 수 있구나'
+                하는 시각이 생긴 게 더 큰 수확이었어요. 세션 3 후반부는 조금 바빠서 따라가기 빠듯했지만,
+                충분히 값어치 있는 시간이었습니다.
+            </p>
+            <div class="review-author">
+                <div class="review-avatar">👤</div>
+                <div>
+                    <div class="review-name">비전공자 수강생</div>
+                    <div class="review-tag">제조업 · 총무 담당</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section id="faq">
+    <p class="sec-eyebrow" style="color:var(--orange);">자주 묻는 질문</p>
+    <h2 class="sec-title light">수강 전에 궁금한 것들을<br>미리 확인하세요</h2>
+    <div class="faq-list">
+
+        <details class="faq-item">
+            <summary class="faq-summary">
+                <span class="faq-q-wrap">
+                    <span class="faq-q-num">1</span>
+                    <span class="faq-q-text">AI나 코딩에 대해 전혀 모르는데, 따라갈 수 있을까요?</span>
+                </span>
+                <span class="faq-icon">+</span>
+            </summary>
+            <p class="faq-answer">
+                네, 괜찮습니다. 이 강의는 코딩 경험이 전혀 없는 분을 기준으로 설계되어 있습니다.
+                클로드 코드는 AI와 한국어로 대화하며 사용하는 도구이기 때문에 프로그래밍 언어를 알 필요가 없습니다.
+                강의 내내 '왜 이렇게 하는지'를 먼저 설명하고, 직접 따라하면서 익힐 수 있도록 구성되어 있습니다.
+                ChatGPT 같은 AI 채팅을 한 번이라도 써본 분이라면 충분합니다.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-summary">
+                <span class="faq-q-wrap">
+                    <span class="faq-q-num">2</span>
+                    <span class="faq-q-text">강의 전에 미리 준비해야 할 것이 있나요?</span>
+                </span>
+                <span class="faq-icon">+</span>
+            </summary>
+            <p class="faq-answer">
+                노트북(Mac 또는 Windows)과 인터넷 연결 환경이면 충분합니다.
+                클로드 코드 설치는 강의 시작 시 함께 진행하므로 미리 설치하실 필요가 없습니다.
+                수강 확정 후 발송되는 안내 메일에서 준비 사항을 다시 확인하실 수 있으며,
+                강의 당일 자동화하고 싶은 업무 하나를 미리 생각해 오시면 세션 3에서 더욱 알차게 진행할 수 있습니다.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-summary">
+                <span class="faq-q-wrap">
+                    <span class="faq-q-num">3</span>
+                    <span class="faq-q-text">3시간이 너무 짧은 건 아닌가요? 내용을 다 소화할 수 있을까요?</span>
+                </span>
+                <span class="faq-icon">+</span>
+            </summary>
+            <p class="faq-answer">
+                클로드 코드는 배우는 데 오래 걸리는 도구가 아닙니다.
+                이 강의는 '모든 기능 다 배우기'가 아니라, 실무에서 당장 쓸 수 있는 핵심 패턴 2~3가지를 확실히 익히는 데 집중합니다.
+                3시간이 끝날 때 모든 내용을 완벽하게 이해하는 것보다,
+                '이런 방식으로 활용할 수 있다'는 감각을 갖고 혼자 응용할 수 있는 수준을 목표로 합니다.
+                강의 후 제공되는 자료로 복습도 가능합니다.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-summary">
+                <span class="faq-q-wrap">
+                    <span class="faq-q-num">4</span>
+                    <span class="faq-q-text">강의가 끝나면 실제로 뭔가 갖고 돌아갈 수 있나요?</span>
+                </span>
+                <span class="faq-icon">+</span>
+            </summary>
+            <p class="faq-answer">
+                네. 세션 3에서는 각자의 업무 상황에 맞는 자동화 시나리오를 직접 작성하고 결과물을 완성합니다.
+                '내가 반복적으로 하는 작업 하나'를 강의 전에 미리 떠올려 오시면 더 빠르게 진행할 수 있습니다.
+                강의 후에도 수정하고 확장할 수 있도록 실습 파일과 프롬프트 가이드를 함께 드립니다.
+                완성된 결과물의 퀄리티는 개인차가 있을 수 있지만, 실제로 써볼 수 있는 수준을 목표로 합니다.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-summary">
+                <span class="faq-q-wrap">
+                    <span class="faq-q-num">5</span>
+                    <span class="faq-q-text">수강 신청 후 취소나 환불이 가능한가요?</span>
+                </span>
+                <span class="faq-icon">+</span>
+            </summary>
+            <p class="faq-answer">
+                강의 7일 전까지는 전액 환불이 가능합니다.
+                그 이후부터 강의 3일 전까지는 50% 환불, 3일 이내는 환불이 어렵습니다.
+                일정 변경은 동일 강의의 다른 기수로 1회에 한해 가능합니다.
+                부득이한 사정이 있으신 경우 사전에 연락 주시면 최대한 도와드리겠습니다.
+                자세한 환불 정책은 결제 완료 후 안내 메일에서 확인하실 수 있습니다.
+            </p>
+        </details>
+
+    </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing">
+    <p class="sec-eyebrow" style="color:var(--orange);">가격 및 신청</p>
+    <h2 class="sec-title light">지금 바로 시작하세요</h2>
+    <p class="sec-desc light">선착순 30명 한정. 마감 후 가격이 인상됩니다.</p>
+    <div class="price-card">
+        <div class="price-top-badge">⚡ 선착순 30명 특가</div>
+        <p class="price-course-name">클로드 코드 원데이 클래스</p>
+        <div>
+            <span class="price-amount">99,000</span>
+            <span class="price-unit">원</span>
+        </div>
+        <p class="price-note">VAT 포함 · 1회 결제</p>
+        <div class="price-features">
+            <div class="pf-item"><span class="pf-check">✓</span><span>3시간 오프라인 집중 강의</span></div>
+            <div class="pf-item"><span class="pf-check">✓</span><span>강의 자료 PDF 제공</span></div>
+            <div class="pf-item"><span class="pf-check">✓</span><span>실습 템플릿 파일 제공</span></div>
+            <div class="pf-item"><span class="pf-check">✓</span><span>수강 후 Q&amp;A 카카오톡 채널 참여</span></div>
+            <div class="pf-item"><span class="pf-check">✓</span><span>수료증 발급</span></div>
+        </div>
+        <a href="#" class="cta-btn">지금 수강 신청하기 →</a>
+        <p class="cta-sub">결제 후 강의 상세 일정을 이메일로 안내드립니다</p>
+    </div>
+</section>
+
+<!-- ═══ REGISTRATION MODAL ═══ -->
+<div class="modal-overlay" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+        <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+
+        <!-- Step 1: Form -->
+        <div class="modal-step active" id="stepForm">
+            <span class="modal-course-badge">원데이 클래스</span>
+            <h3 class="modal-title" id="modalHeading">클로드 코드 원데이 클래스를<br>신청하시겠습니까?</h3>
+            <p class="modal-subtitle">강사 임상우 · 3시간 오프라인 강의</p>
+            <div class="modal-price-row">
+                <span class="modal-price">99,000</span>
+                <span class="modal-price-unit">원 (VAT 포함)</span>
+            </div>
+            <form id="registerForm" novalidate>
+                <div class="modal-form-group">
+                    <label for="inputName">이름 <span class="modal-required">*</span></label>
+                    <input type="text" id="inputName" name="name" placeholder="홍길동" autocomplete="name" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="inputEmail">이메일 <span class="modal-required">*</span></label>
+                    <input type="email" id="inputEmail" name="email" placeholder="example@email.com" autocomplete="email" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="inputPhone">연락처 <span style="color:#94A3B8;font-weight:400;">(선택)</span></label>
+                    <input type="tel" id="inputPhone" name="phone" placeholder="010-0000-0000" autocomplete="tel">
+                </div>
+                <button type="submit" class="modal-submit-btn" id="submitBtn">신청 완료하기 →</button>
+            </form>
+            <p class="modal-notice">결제는 이메일 안내 후 별도로 진행됩니다.</p>
+        </div>
+
+        <!-- Step 2: Loading -->
+        <div class="modal-step" id="stepLoading">
+            <div class="modal-loading">
+                <div class="modal-spinner"></div>
+                <p>신청 정보를 전송하는 중...</p>
+            </div>
+        </div>
+
+        <!-- Step 3: Success -->
+        <div class="modal-step" id="stepSuccess">
+            <div class="modal-result">
+                <div class="modal-result-icon success">✓</div>
+                <h3 class="modal-result-title">신청이 완료되었습니다!</h3>
+                <p class="modal-result-desc">
+                    <strong id="successName"></strong>님의 신청이 접수되었습니다.<br>
+                    입력하신 이메일로 강의 상세 일정과<br>결제 안내를 보내드리겠습니다.
+                </p>
+                <button class="modal-action-btn" id="successClose">확인</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Error -->
+        <div class="modal-step" id="stepError">
+            <div class="modal-result">
+                <div class="modal-result-icon error">!</div>
+                <h3 class="modal-result-title">전송에 실패했습니다</h3>
+                <p class="modal-result-desc">
+                    잠시 후 다시 시도해주세요.<br>
+                    문제가 지속되면 아래 이메일로 문의 부탁드립니다.<br>
+                    <strong>claude.class@example.com</strong>
+                </p>
+                <button class="modal-action-btn" id="errorRetry">다시 시도</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+    <p>
+        © 2026 클로드 코드 원데이 클래스 · 강사: 임상우<br>
+        문의: claude.class@example.com · 본 강의의 모든 권리는 강사에게 있습니다.
+    </p>
+</footer>
+
+<script>
+    // ──────────────────────────────────────────────────────────
+    // Google Apps Script 배포 후 받은 웹 앱 URL을 아래에 붙여넣으세요.
+    // 설정 전에는 신청 완료 화면만 테스트용으로 보여줍니다.
+    // ──────────────────────────────────────────────────────────
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvJ0q4PfYErpslZAb0a0q0B-rQLk-hmIDCBHNNVg-Ki1Kc-Jvu3jP0XiuJBTlJIOFX/exec';
+
+    const modal = document.getElementById('registerModal');
+    const form  = document.getElementById('registerForm');
+    const steps = {
+        form:    document.getElementById('stepForm'),
+        loading: document.getElementById('stepLoading'),
+        success: document.getElementById('stepSuccess'),
+        error:   document.getElementById('stepError'),
+    };
+
+    function showStep(name) {
+        Object.values(steps).forEach(el => el.classList.remove('active'));
+        steps[name].classList.add('active');
+    }
+
+    function openModal() {
+        showStep('form');
+        form.reset();
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => document.getElementById('inputName').focus(), 50);
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    // 모든 "수강 신청" 버튼에 모달 연결
+    document.querySelectorAll('.cta-btn, .nav-cta').forEach(el => {
+        el.addEventListener('click', e => { e.preventDefault(); openModal(); });
+    });
+
+    // 닫기 트리거
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('successClose').addEventListener('click', closeModal);
+    document.getElementById('errorRetry').addEventListener('click', () => showStep('form'));
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+
+    // 폼 제출
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+
+        const name  = document.getElementById('inputName').value.trim();
+        const email = document.getElementById('inputEmail').value.trim();
+        const phone = document.getElementById('inputPhone').value.trim();
+
+        if (!name || !email) {
+            alert('이름과 이메일은 필수 입력 항목입니다.');
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            alert('올바른 이메일 주소를 입력해주세요.');
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+
+        // URL 미설정 시 바로 성공 화면 (테스트용)
+        if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+            document.getElementById('successName').textContent = name;
+            showStep('success');
+            submitBtn.disabled = false;
+            return;
+        }
+
+        showStep('loading');
+
+        const payload = {
+            courseName: '클로드 코드 원데이 클래스',
+            name,
+            email,
+            phone: phone || '-',
+            appliedAt: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+        };
+
+        try {
+            await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',   // Google Apps Script는 no-cors 방식 사용
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            // no-cors는 응답 내용을 읽을 수 없으므로 오류 없으면 성공으로 처리
+            document.getElementById('successName').textContent = name;
+            showStep('success');
+        } catch {
+            showStep('error');
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
